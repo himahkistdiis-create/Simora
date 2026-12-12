@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal Operasional HIMA HKI — Kabinet Al-Hikam 2026–2027</title>
+
+  <!-- Font Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS & Ikon Lucide (langsung jalan tanpa terminal/install) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    * { -webkit-font-smoothing: antialiased; }
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(160deg, #f6fafd 0%, #e9f1f7 55%, #dce8f2 100%);
+      min-height: 100vh;
+      color: #1c1917;
+    }
+    .nav-item.active {
+      background-color: #0B3D52;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(11, 61, 82, 0.22);
+    }
+    .nav-item.active i { color: #e5c98a; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 99px; }
+  </style>
+</head>
+<body class="antialiased">
+
+  <!-- ========================================================================
+       1. HALAMAN AUTENTIKASI (LOGIN & BUAT AKUN — TANPA OTP, TANPA LUPA PASSWORD)
+       ======================================================================== -->
+  <div id="auth-view" class="hidden min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-md">
+      <!-- Kartu Utama -->
+      <div class="bg-white rounded-3xl shadow-xl border border-stone-200/80 overflow-hidden">
+        <!-- Header Navy -->
+        <div class="bg-gradient-to-br from-[#0B3D52] via-[#10475A] to-[#082E3E] text-white px-6 pt-7 pb-6 text-center relative">
+          <div class="flex items-center justify-center gap-3 mb-3">
+            <img src="Logo_HIMA_.png" alt="Logo HIMA" class="h-12 w-12 object-contain rounded-xl bg-white/10 p-1" onerror="this.style.display='none'" />
+            <img src="Logo_AL-HIKAM.png" alt="Logo Kabinet" class="h-12 w-12 object-contain rounded-xl bg-white/10 p-1" onerror="this.style.display='none'" />
+          </div>
+          <p class="text-[11px] uppercase tracking-[0.2em] text-[#e5c98a] font-bold">Portal Operasional Internal</p>
+          <h1 class="text-xl font-extrabold mt-1">HIMA HKI — Kabinet Al-Hikam</h1>
+          <p class="text-xs text-sky-100/80 mt-0.5">Periode 2026–2027</p>
+        </div>
+
+        <!-- Tab Pilih Masuk / Buat Akun -->
+        <div class="grid grid-cols-2 bg-stone-100 p-1.5 mx-6 mt-5 rounded-2xl">
+          <button type="button" id="tab-btn-login" class="py-2 rounded-xl text-xs font-bold transition bg-white text-[#0B3D52] shadow-sm">
+            Masuk Akun
+          </button>
+          <button type="button" id="tab-btn-register" class="py-2 rounded-xl text-xs font-bold transition text-stone-500 hover:text-stone-700">
+            Buat Akun Baru
+          </button>
+        </div>
+
+        <!-- FORM LOGIN -->
+        <form id="form-login" class="p-6 space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-stone-700 mb-1.5">Username</label>
+            <input type="text" name="username" id="login-username" required autocomplete="username"
+              placeholder="Masukkan username Anda"
+              class="w-full px-4 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0B3D52]" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-stone-700 mb-1.5">Password</label>
+            <div class="relative">
+              <input type="password" name="password" id="login-password" required autocomplete="current-password"
+                placeholder="Masukkan password Anda"
+                class="w-full px-4 py-2.5 pr-11 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0B3D52]" />
+              <button type="button" data-toggle-pass="login-password"
+                class="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-[#0B3D52]" title="Tampilkan/Sembunyikan">
+                <i data-lucide="eye" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" id="btn-login-submit"
+            class="w-full py-3 rounded-xl text-sm font-bold bg-[#0B3D52] text-white hover:bg-[#10475A] shadow-md transition">
+            Masuk ke Portal
+          </button>
+
+          <!-- Info Tanpa Lupa Password -->
+          <div class="p-3.5 rounded-xl bg-amber-50/80 border border-amber-200 text-xs text-amber-900 leading-relaxed">
+            <b>Lupa password?</b> Fitur reset mandiri tidak tersedia. Silakan hubungi langsung <b>Admin Pengelola Web</b> untuk dibantu mereset password Anda.
+          </div>
+        </form>
+
+        <!-- FORM BUAT AKUN BARU (REGISTER MANDIRI) -->
+        <form id="form-register" class="hidden p-6 space-y-4">
+          <div>
+            <label class="block text-xs font-bold text-stone-700 mb-1.5">1. Cek NIM Anggota *</label>
+            <div class="flex gap-2">
+              <input type="text" name="nim" id="reg-nim" required
+                placeholder="Contoh: 2024.03.3446"
+                class="flex-1 px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0B3D52]" />
+              <button type="button" id="btn-cek-nim"
+                class="px-4 py-2.5 rounded-xl text-xs font-bold bg-[#eef5f9] text-[#0B3D52] hover:bg-[#dceaf2] border border-[#cde0ec] transition">
+                Cek NIM
+              </button>
+            </div>
+            <div id="reg-nim-result" class="mt-2 hidden p-3 rounded-xl text-xs"></div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-stone-700 mb-1.5">2. Buat Username *</label>
+            <input type="text" name="username" id="reg-username" required minlength="4" maxlength="30"
+              placeholder="Huruf kecil/angka/titik, misal: bhekti.hki"
+              class="w-full px-4 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0B3D52]" />
+            <p class="text-[11px] text-stone-400 mt-1">Minimal 4 karakter (huruf kecil, angka, titik, atau underscore).</p>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-stone-700 mb-1.5">3. Buat Password *</label>
+            <div class="relative">
+              <input type="password" name="password" id="reg-password" required minlength="6"
+                placeholder="Minimal 6 karakter"
+                class="w-full px-4 py-2.5 pr-11 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0B3D52]" />
+              <button type="button" data-toggle-pass="reg-password"
+                class="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-[#0B3D52]">
+                <i data-lucide="eye" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-stone-700 mb-1.5">4. Ulangi Password *</label>
+            <input type="password" name="passwordConfirm" id="reg-password-confirm" required minlength="6"
+              placeholder="Ketik ulang password yang sama"
+              class="w-full px-4 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0B3D52]" />
+          </div>
+
+          <button type="submit" id="btn-reg-submit"
+            class="w-full py-3 rounded-xl text-sm font-bold bg-emerald-700 text-white hover:bg-emerald-800 shadow-md transition">
+            Daftar & Simpan Akun
+          </button>
+
+          <p class="text-[11px] text-stone-500 text-center">
+            Role jabatan otomatis menyesuaikan daftar anggota resmi di database.
+          </p>
+        </form>
+      </div>
+
+      <p class="text-center text-xs text-stone-500 mt-5">
+        HIMA Hukum Keluarga Islam — STDI Imam Syafi'i Jember
+      </p>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       2. KERANGKA UTAMA PORTAL (SIDEBAR + KONTEN)
+       ======================================================================== -->
+  <div id="portal-view" class="hidden min-h-screen flex flex-col lg:flex-row">
+    <!-- Topbar Mobile -->
+    <header class="lg:hidden sticky top-0 z-30 bg-[#0B3D52] text-white px-4 py-3 flex items-center justify-between shadow-md">
+      <div class="flex items-center gap-2.5">
+        <button type="button" id="btn-mobile-menu" class="p-2 rounded-xl bg-white/10 hover:bg-white/20">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+        <div>
+          <p class="text-sm font-extrabold leading-tight">Portal HIMA HKI</p>
+          <p class="text-[10px] text-[#e5c98a]">Kabinet Al-Hikam 2026–2027</p>
+        </div>
+      </div>
+      <span id="mobile-user-badge" class="text-xs font-semibold bg-white/10 px-3 py-1 rounded-full truncate max-w-[140px]"></span>
+    </header>
+
+    <!-- Overlay Mobile Sidebar -->
+    <div id="sidebar-backdrop" class="hidden fixed inset-0 z-40 bg-black/40 lg:hidden"></div>
+
+    <!-- Sidebar Navigasi -->
+    <aside id="portal-sidebar"
+      class="fixed lg:sticky top-0 left-0 z-50 h-screen w-72 bg-white border-r border-stone-200/90 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 shadow-xl lg:shadow-none">
+      <!-- Brand Header -->
+      <div class="px-5 py-5 bg-gradient-to-r from-[#0B3D52] to-[#10475A] text-white flex items-center justify-between">
+        <div class="flex items-center gap-3 min-w-0">
+          <img src="Logo_HIMA_.png" alt="Logo" class="h-10 w-10 object-contain rounded-xl bg-white/15 p-1 flex-shrink-0" onerror="this.style.display='none'" />
+          <div class="min-w-0">
+            <p class="text-sm font-extrabold truncate">HIMA HKI</p>
+            <p class="text-[11px] text-[#e5c98a] truncate">Kabinet Al-Hikam</p>
+          </div>
+        </div>
+        <button type="button" id="btn-close-sidebar" class="lg:hidden p-1.5 rounded-lg bg-white/10">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Menu Navigasi (diisi otomatis oleh JS sesuai role) -->
+      <nav id="sidebar-nav" class="flex-1 overflow-y-auto px-3 py-4 space-y-5"></nav>
+
+      <!-- Footer Profil & Tombol Keluar -->
+      <div class="p-3.5 border-t border-stone-200 bg-stone-50/70">
+        <div class="flex items-center gap-3 mb-3 px-1">
+          <div id="sb-avatar" class="w-9 h-9 rounded-xl bg-[#0B3D52] text-[#e5c98a] font-bold text-sm flex items-center justify-center flex-shrink-0">A</div>
+          <div class="min-w-0 flex-1">
+            <p id="sb-user-name" class="text-xs font-bold text-stone-800 truncate">-</p>
+            <p id="sb-user-role" class="text-[11px] text-stone-500 truncate">-</p>
+          </div>
+        </div>
+        <button type="button" id="btn-logout"
+          class="w-full py-2 px-3 rounded-xl text-xs font-bold bg-red-50 text-red-700 hover:bg-red-100 flex items-center justify-center gap-2 transition">
+          <i data-lucide="log-out" class="w-3.5 h-3.5"></i> Keluar Akun
+        </button>
+      </div>
+    </aside>
+
+    <!-- Area Konten Halaman -->
+    <main class="flex-1 min-w-0 p-4 md:p-7 lg:p-8 max-w-6xl mx-auto w-full">
+      <div id="page-root"></div>
+    </main>
+  </div>
+
+  <!-- ========================================================================
+       3. MODAL POP-UP & NOTIFIKASI TOAST GLOBAL
+       ======================================================================== -->
+  <div id="app-modal-overlay" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] p-4 items-center justify-center">
+    <div id="app-modal-box" class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="px-5 py-4 border-b border-stone-200 flex items-center justify-between bg-stone-50/70">
+        <h3 id="app-modal-title" class="text-base font-bold text-[#0B3D52]">Modal</h3>
+        <button type="button" onclick="AppCore.closeModal()" class="p-1.5 rounded-lg text-stone-400 hover:text-stone-700 hover:bg-stone-200/70">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="app-modal-body" class="p-5 overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[60] flex flex-col gap-2 max-w-sm"></div>
+
+  <!-- ========================================================================
+       4. MEMUAT 4 FILE JAVASCRIPT YANG SUDAH KAMU BUAT
+       ======================================================================== -->
+  <script src="config.js"></script>
+  <script src="core.js"></script>
+  <script src="modul-pengajuan.js"></script>
+  <script src="modul-lainnya.js"></script>
+  <script src="modul-chat.js"></script>
+  <script src="modul-batal-hapus.js"></script>
+  <script src="modul-multi-file.js"></script>
+
+  <!-- ========================================================================
+       5. KONTROLER UTAMA APLIKASI (LOGIN, NAVIGASI SIDEBAR, ROUTING HALAMAN)
+       ======================================================================== -->
+  <script>
+    (function () {
+      const C = window.AppCore;
+      const MP = window.ModulPengajuan;
+      const ML = window.ModulLainnya;
+      let currentPage = 'dashboard';
+
+      /* ---------- Toggle Tampilkan/Sembunyikan Password ---------- */
+      document.querySelectorAll('[data-toggle-pass]').forEach(function (btn) {
+        btn.onclick = function () {
+          const inp = document.getElementById(btn.dataset.togglePass);
+          if (!inp) return;
+          inp.type = inp.type === 'password' ? 'text' : 'password';
+        };
+      });
+
+      /* ---------- Tutup Modal saat klik area gelap di luar kotak ---------- */
+      document.getElementById('app-modal-overlay').onclick = function (e) {
+        if (e.target === this) C.closeModal();
+      };
+
+      /* ---------- Tab Login vs Buat Akun Baru ---------- */
+      const tabLogin = document.getElementById('tab-btn-login');
+      const tabReg = document.getElementById('tab-btn-register');
+      const formLogin = document.getElementById('form-login');
+      const formReg = document.getElementById('form-register');
+
+      function switchAuthTab(mode) {
+        if (mode === 'login') {
+          formLogin.classList.remove('hidden');
+          formReg.classList.add('hidden');
+          tabLogin.className = 'py-2 rounded-xl text-xs font-bold transition bg-white text-[#0B3D52] shadow-sm';
+          tabReg.className = 'py-2 rounded-xl text-xs font-bold transition text-stone-500 hover:text-stone-700';
+        } else {
+          formLogin.classList.add('hidden');
+          formReg.classList.remove('hidden');
+          tabReg.className = 'py-2 rounded-xl text-xs font-bold transition bg-white text-emerald-800 shadow-sm';
+          tabLogin.className = 'py-2 rounded-xl text-xs font-bold transition text-stone-500 hover:text-stone-700';
+        }
+      }
+
+      tabLogin.onclick = function () { switchAuthTab('login'); };
+      tabReg.onclick = function () { switchAuthTab('register'); };
+
+      /* ---------- Cek NIM saat Buat Akun ---------- */
+      document.getElementById('btn-cek-nim').onclick = async function () {
+        const nim = document.getElementById('reg-nim').value.trim();
+        const box = document.getElementById('reg-nim-result');
+        if (!nim) { C.showToast('Masukkan NIM terlebih dahulu.', 'error'); return; }
+        C.setBtnLoading(this, true, 'Cek...');
+        box.classList.remove('hidden');
+        box.className = 'mt-2 p-3 rounded-xl text-xs bg-stone-50 border border-stone-200 text-stone-500';
+        box.textContent = 'Memeriksa data NIM di database...';
+        try {
+          const res = await C.apiPost('cek-nim', { nim: nim }, { skipAuth: true });
+          const d = res.data;
+          if (d.sudah_terdaftar) {
+            box.className = 'mt-2 p-3 rounded-xl text-xs bg-amber-50 border border-amber-200 text-amber-900';
+            box.innerHTML = '<b>' + C.escapeHtml(d.nama) + '</b> sudah memiliki akun. Silakan masuk di tab <b>Masuk Akun</b> atau hubungi Admin jika lupa password.';
+          } else {
+            box.className = 'mt-2 p-3 rounded-xl text-xs bg-emerald-50 border border-emerald-200 text-emerald-900';
+            box.innerHTML = 'NIM ditemukan: <b>' + C.escapeHtml(d.nama) + '</b><br>Role: <b>' + C.escapeHtml((d.roles || []).join(', ') || 'Anggota') + '</b>. Silakan lanjut buat username & password.';
+          }
+        } catch (err) {
+          box.className = 'mt-2 p-3 rounded-xl text-xs bg-red-50 border border-red-200 text-red-700';
+          box.textContent = err.message;
+        } finally {
+          C.setBtnLoading(this, false);
+        }
+      };
+
+      /* ---------- Submit Buat Akun Baru ---------- */
+      formReg.onsubmit = async function (e) {
+        e.preventDefault();
+        const nim = document.getElementById('reg-nim').value.trim();
+        const username = document.getElementById('reg-username').value.trim().toLowerCase();
+        const password = document.getElementById('reg-password').value;
+        const confirmPass = document.getElementById('reg-password-confirm').value;
+
+        if (password !== confirmPass) {
+          C.showToast('Konfirmasi password tidak cocok.', 'error');
+          return;
+        }
+        const btn = document.getElementById('btn-reg-submit');
+        try {
+          C.setBtnLoading(btn, true, 'Mendaftarkan akun...');
+          await C.apiPost('register-akun', { nim: nim, username: username, password: password }, { skipAuth: true });
+          C.showToast('Akun berhasil dibuat! Silakan masuk menggunakan username & password Anda.', 'success');
+          formReg.reset();
+          document.getElementById('reg-nim-result').classList.add('hidden');
+          document.getElementById('login-username').value = username;
+          switchAuthTab('login');
+          document.getElementById('login-password').focus();
+        } catch (err) {
+          C.showToast(err.message, 'error');
+        } finally {
+          C.setBtnLoading(btn, false);
+        }
+      };
+
+      /* ---------- Submit Login (Username & Password) ---------- */
+      formLogin.onsubmit = async function (e) {
+        e.preventDefault();
+        const username = document.getElementById('login-username').value.trim().toLowerCase();
+        const password = document.getElementById('login-password').value;
+        const btn = document.getElementById('btn-login-submit');
+        try {
+          C.setBtnLoading(btn, true, 'Memeriksa akun...');
+          const res = await C.apiPost('login', { username: username, password: password }, { skipAuth: true });
+          C.saveSession(res.data, res.token);
+          formLogin.reset();
+          C.showToast('Selamat datang, ' + (res.data.name || res.data.nama) + '!', 'success');
+          showPortal();
+        } catch (err) {
+          C.showToast(err.message, 'error');
+        } finally {
+          C.setBtnLoading(btn, false);
+        }
+      };
+
+      /* ---------- Sidebar Mobile Toggle ---------- */
+      const sidebar = document.getElementById('portal-sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      function openMobileSidebar() {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      }
+      function closeMobileSidebar() {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+      document.getElementById('btn-mobile-menu').onclick = openMobileSidebar;
+      document.getElementById('btn-close-sidebar').onclick = closeMobileSidebar;
+      backdrop.onclick = closeMobileSidebar;
+
+      /* ---------- Susun Menu Sidebar sesuai Role ---------- */
+      function buildSidebar() {
+        const isPsdm = C.isPsdm();
+        const links = APP_CONFIG.EXTERNAL_LINKS;
+
+        const groups = [
+          {
+            label: 'Utama',
+            items: [
+              { key: 'dashboard', label: 'Dashboard', icon: 'layout-dashboard' },
+              { key: 'chat', label: 'Pesan / Chat', icon: 'message-square' },
+            ],
+          },
+          {
+            label: 'Profil & Organisasi',
+            items: [
+              { key: 'profil', label: 'Profil & Aspirasi', icon: 'user-circle' },
+              { key: 'sertifikat', label: 'Sertifikat & Kepanitiaan', icon: 'award' },
+              { key: 'jadwal', label: 'Jadwal Kegiatan', icon: 'calendar-days' },
+            ].concat(isPsdm ? [{ key: 'kelola-kegiatan', label: 'Kelola Kegiatan (PSDM)', icon: 'settings-2' }] : []),
+          },
+          {
+            label: 'Administrasi',
+            items: [
+              { key: 'surat', label: 'Pengajuan Surat', icon: 'file-text' },
+              { key: 'proposal', label: 'Pengajuan Proposal', icon: 'file-check' },
+              { key: 'lpj', label: 'Penyelesaian LPJ', icon: 'clipboard-check' },
+            ],
+          },
+          {
+            label: 'Keuangan',
+            items: [
+              { key: 'dana', label: 'Pengajuan Dana', icon: 'wallet' },
+              { href: links.transparansiDana, label: 'Transparansi Dana', icon: 'external-link' },
+            ],
+          },
+          {
+            label: 'Media Sosial',
+            items: [
+              { key: 'konten', label: 'Pengajuan Konten', icon: 'palette' },
+            ],
+          },
+          {
+            label: 'Contact Person',
+            items: [
+              { href: links.whatsapp, label: 'WhatsApp HIMA HKI', icon: 'message-circle' },
+              { href: links.telegram, label: 'Telegram HIMA HKI', icon: 'send' },
+              { href: 'mailto:' + links.email, label: 'Email Resmi', icon: 'mail' },
+            ],
+          },
+        ];
+
+        const navEl = document.getElementById('sidebar-nav');
+        navEl.innerHTML = groups.map(function (g) {
+          return (
+            '<div>' +
+              '<p class="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-widest text-stone-400">' + g.label + '</p>' +
+              '<div class="space-y-1">' +
+              g.items.map(function (it) {
+                if (it.href) {
+                  return (
+                    '<a href="' + C.escapeHtml(it.href) + '" target="_blank" rel="noopener" ' +
+                      'class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-stone-600 hover:bg-stone-100 hover:text-[#0B3D52] transition">' +
+                      '<i data-lucide="' + it.icon + '" class="w-4 h-4 text-stone-400"></i>' +
+                      '<span class="truncate">' + C.escapeHtml(it.label) + '</span>' +
+                    '</a>'
+                  );
+                }
+                const activeCls = it.key === currentPage ? ' active' : ' text-stone-600 hover:bg-stone-100 hover:text-[#0B3D52]';
+                return (
+                  '<button type="button" data-nav-key="' + it.key + '" ' +
+                    'class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition' + activeCls + '">' +
+                    '<i data-lucide="' + it.icon + '" class="w-4 h-4"></i>' +
+                    '<span class="truncate">' + C.escapeHtml(it.label) + '</span>' +
+                  '</button>'
+                );
+              }).join('') +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+
+        navEl.querySelectorAll('[data-nav-key]').forEach(function (btn) {
+          btn.onclick = function () {
+            goTo(btn.dataset.navKey);
+            closeMobileSidebar();
+          };
+        });
+
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      /* ---------- Pindah Halaman ---------- */
+      function goTo(pageKey) {
+        if (window.ModulChat) window.ModulChat.stopPolling();
+        currentPage = pageKey || 'dashboard';
+        buildSidebar();
+        const root = document.getElementById('page-root');
+        if (!root) return;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+
+        switch (currentPage) {
+          case 'dashboard':       ML.renderDashboard(root); break;
+          case 'chat':            window.ModulChat.renderChat(root); break;
+          case 'profil':          ML.renderProfil(root); break;
+          case 'sertifikat':      ML.renderSertifikat(root); break;
+          case 'kelola-kegiatan': ML.renderKelolaKegiatan(root); break;
+          case 'jadwal':          ML.renderJadwal(root); break;
+          case 'surat':           MP.renderSurat(root); break;
+          case 'proposal':        MP.renderProposal(root); break;
+          case 'lpj':             MP.renderLPJ(root); break;
+          case 'dana':            MP.renderDana(root); break;
+          case 'konten':          MP.renderKonten(root); break;
+          case 'chat':            MC.renderChat(root); break;
+          default:                ML.renderDashboard(root);
+        }
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      window.AppNav = { goTo: goTo };
+
+      /* ---------- Tampilkan Halaman Auth vs Portal ---------- */
+      function showAuth() {
+        document.getElementById('auth-view').classList.remove('hidden');
+        document.getElementById('portal-view').classList.add('hidden');
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      function showPortal() {
+        const user = C.getUser();
+        if (!user) { showAuth(); return; }
+        document.getElementById('auth-view').classList.add('hidden');
+        document.getElementById('portal-view').classList.remove('hidden');
+
+        document.getElementById('sb-avatar').textContent = (user.name || 'A').charAt(0).toUpperCase();
+        document.getElementById('sb-user-name').textContent = user.name || '-';
+        document.getElementById('sb-user-role').textContent = (user.roles || []).join(', ') || 'Anggota';
+        document.getElementById('mobile-user-badge').textContent = user.name || user.username;
+
+        goTo('dashboard');
+      }
+
+      document.getElementById('btn-logout').onclick = function () {
+        if (!confirm('Keluar dari Portal HIMA HKI?')) return;
+        C.clearSession();
+        showAuth();
+        C.showToast('Anda telah keluar.', 'info');
+      };
+
+      /* ---------- Jalankan Saat Web Dibuka ---------- */
+      if (C.getSession()) {
+        showPortal();
+      } else {
+        showAuth();
+      }
+    })();
+  </script>
+</body>
+</html>
